@@ -35,6 +35,7 @@ jobs:
           ls /tmp/grav/user/plugins
           mkdir -p /tmp/grav/user/config/plugins /tmp/grav/user/accounts
           printf 'enabled: true\napi_key: test-key\ndraft_parent: /\n' > /tmp/grav/user/config/plugins/automatio.yaml
+          printf 'pages:\n  process:\n    markdown: true\n    twig: true\n' > /tmp/grav/user/config/system.yaml
           printf 'state: enabled\nemail: boss@example.com\nfullname: Boss\ntitle: Admin\npassword: Test-password-1\naccess:\n  site:\n    login: true\n  admin:\n    login: true\n    super: true\n  api:\n    login: true\n    access: true\n    super: true\n' > /tmp/grav/user/accounts/boss.yaml
           printf 'state: enabled\nemail: reader@example.com\nfullname: Reader\ntitle: Reader\npassword: Test-password-1\naccess:\n  site:\n    login: true\n  admin:\n    login: true\n  api:\n    login: true\n    access: true\n    pages:\n      read: true\n' > /tmp/grav/user/accounts/reader.yaml
           node automatio-php/testing/fake-api.mjs 8099 &

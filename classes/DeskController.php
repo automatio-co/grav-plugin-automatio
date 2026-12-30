@@ -57,7 +57,8 @@ class DeskController extends AbstractApiController
                 'route' => $route,
                 'title' => $title,
                 'content' => Markdown::clean($markdown),
-                'header' => ['published' => false],
+                // The answer is text from the web: Twig never runs in it, whatever the site does by default.
+                'header' => ['published' => false, 'process' => ['markdown' => true, 'twig' => false]],
             ]));
         } catch (ApiException $e) {
             throw new AutomatioException('Grav did not save the page: ' . $e->getMessage(), 400, '', $e);

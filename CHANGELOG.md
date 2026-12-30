@@ -1,3 +1,10 @@
+# v1.0.1
+## 12/30/2026
+
+1. [](#bugfix)
+    * A draft never runs Twig, so `{{ }}` in an answer stays text
+    * `admin2` is listed as a dependency
+
 # v1.0.0
 ## 12/30/2026
 

@@ -1,8 +1,8 @@
 // Works the plugin in a real Grav 2 with a real browser. See .github/workflows/tests.yml.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { checkDesk } from "../automatio-php/testing/desk-check.mjs";
+import { checkDesk, saveTemplateDraft } from "../automatio-php/testing/desk-check.mjs";
 
 const base = "http://127.0.0.1:8080";
 const browser = await chromium.launch();
@@ -29,6 +29,8 @@ try {
   await page.getByRole("link", { name: "Research" }).first().click();
   await page.locator(".automatio-desk__text").waitFor();
   const saved = await checkDesk(page, { shot: "shots/panel.png" });
+  const marked = (await saveTemplateDraft(page)).message.match(/\/heat-pumps[a-z0-9-]*-\d+/)[0];
+  await page.getByRole("button", { name: "New question" }).first().waitFor();
   const route = saved.message.match(/\/heat-pumps-in-short-\d+/)[0];
 
   const file = readFileSync(`/tmp/grav/user/pages${route}/default.md`, "utf8");
@@ -39,6 +41,14 @@ try {
   await page.getByText("moves heat instead").first().waitFor();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: "shots/draft.png" });
+
+  // Template code in an answer stays text, also on a site that runs Twig in pages.
+  const draft = `/tmp/grav/user/pages${marked}/default.md`;
+  const text = readFileSync(draft, "utf8");
+  assert.match(text, /twig: false/);
+  writeFileSync(draft, text.replace("published: false", "published: true"));
+  const shown = await (await page.request.get(base + marked)).text();
+  assert.ok(shown.includes("{{ 7*7 }}"), `Twig ran in the answer: ${shown.match(/Marks:.*$/m)?.[0]}`);
 
   // An account that may only read pages sees no entry and is refused.
   const reader = await signIn("reader");

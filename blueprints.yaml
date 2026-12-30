@@ -1,7 +1,7 @@
 name: Automatio
 slug: automatio
 type: plugin
-version: 1.0.0
+version: 1.0.1
 description: Research a question, write a draft page with sources, check a text or read a page in the admin, with the Automatio agent
 icon: search
 author:
@@ -19,6 +19,7 @@ compatibility:
 dependencies:
   - { name: grav, version: '>=2.0.0' }
   - { name: api, version: '>=1.0.0' }
+  - { name: admin2, version: '>=2.0.0' }
 
 form:
   validation: loose
