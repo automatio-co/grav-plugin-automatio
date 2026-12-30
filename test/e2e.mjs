@@ -47,7 +47,9 @@ try {
   const text = readFileSync(draft, "utf8");
   assert.match(text, /twig: false/);
   writeFileSync(draft, text.replace("published: false", "published: true"));
-  const shown = await (await page.request.get(base + marked)).text();
+  const answer = await page.request.get(base + marked);
+  const shown = await answer.text();
+  console.log("published page:", answer.status(), shown.replace(/\s+/g, " ").match(/.{0,400}Marks.{0,200}/)?.[0] ?? shown.slice(-600));
   assert.ok(shown.includes("{{ 7*7 }}"), `Twig ran in the answer: ${shown.match(/Marks:.*$/m)?.[0]}`);
 
   // An account that may only read pages sees no entry and is refused.
