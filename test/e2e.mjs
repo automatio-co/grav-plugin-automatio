@@ -1,5 +1,6 @@
 // Works the plugin in a real Grav 2 with a real browser. See .github/workflows/tests.yml.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { checkDesk, saveTemplateDraft } from "../automatio-php/testing/desk-check.mjs";
@@ -47,9 +48,10 @@ try {
   const text = readFileSync(draft, "utf8");
   assert.match(text, /twig: false/);
   writeFileSync(draft, text.replace("published: false", "published: true"));
+  execFileSync("php", ["bin/grav", "clearcache"], { cwd: "/tmp/grav" });
   const answer = await page.request.get(base + marked);
   const shown = await answer.text();
-  console.log("published page:", answer.status(), shown.replace(/\s+/g, " ").match(/.{0,400}Marks.{0,200}/)?.[0] ?? shown.slice(-600));
+  assert.equal(answer.status(), 200);
   assert.ok(shown.includes("{{ 7*7 }}"), `Twig ran in the answer: ${shown.match(/Marks:.*$/m)?.[0]}`);
 
   // An account that may only read pages sees no entry and is refused.
