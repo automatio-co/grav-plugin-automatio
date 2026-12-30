@@ -1,0 +1,50 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  grav:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4"]
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+      PHP_CLI_SERVER_WORKERS: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, mbstring, dom, json, curl, zip, intl
+          coverage: none
+      - run: git clone --depth 1 https://github.com/automatio-co/automatio-php
+      - name: The copied client is the published one, and the page is built from it
+        run: |
+          diff -r automatio-php/src lib/automatio/src
+          diff -r automatio-php/resources lib/automatio/resources
+          node tools/build.mjs && git diff --exit-code admin-next
+          find . -name '*.php' -not -path './automatio-php/*' -print0 | xargs -0 -n1 php -l
+      - name: Grav with the plugin
+        run: |
+          curl -sfL -o /tmp/grav.zip https://github.com/getgrav/grav/releases/download/2.2.48/grav-admin-v2.2.48.zip
+          unzip -q /tmp/grav.zip -d /tmp && mv /tmp/grav-admin /tmp/grav
+          mkdir -p /tmp/grav/user/plugins/automatio
+          git archive HEAD | tar x -C /tmp/grav/user/plugins/automatio
+          ls /tmp/grav/user/plugins
+          mkdir -p /tmp/grav/user/config/plugins /tmp/grav/user/accounts
+          printf 'enabled: true\napi_key: test-key\ndraft_parent: /\n' > /tmp/grav/user/config/plugins/automatio.yaml
+          printf 'state: enabled\nemail: boss@example.com\nfullname: Boss\ntitle: Admin\npassword: Test-password-1\naccess:\n  site:\n    login: true\n  admin:\n    login: true\n    super: true\n  api:\n    login: true\n    access: true\n    super: true\n' > /tmp/grav/user/accounts/boss.yaml
+          printf 'state: enabled\nemail: reader@example.com\nfullname: Reader\ntitle: Reader\npassword: Test-password-1\naccess:\n  site:\n    login: true\n  admin:\n    login: true\n  api:\n    login: true\n    access: true\n    pages:\n      read: true\n' > /tmp/grav/user/accounts/reader.yaml
+          node automatio-php/testing/fake-api.mjs 8099 &
+          cd /tmp/grav && php -S 127.0.0.1:8080 system/router.php > /tmp/server.log 2>&1 &
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && node test/e2e.mjs
+      - if: always()
+        run: grep -vE 'Accepted|Closing| \[(200|304)\]' /tmp/server.log | tail -30; tail -20 /tmp/grav/logs/grav.log || true
+      - if: always() && matrix.php == '8.4'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots

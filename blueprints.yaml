@@ -1,0 +1,45 @@
+name: Automatio
+slug: automatio
+type: plugin
+version: 1.0.0
+description: Research a question, write a draft page with sources, check a text or read a page in the admin, with the Automatio agent
+icon: search
+author:
+  name: Automatio
+  email: support@automatio.ai
+  url: https://automatio.ai
+homepage: https://github.com/automatio-co/grav-plugin-automatio
+keywords: grav, plugin, automatio, ai, agent, research, editor, draft
+bugs: https://github.com/automatio-co/grav-plugin-automatio/issues
+docs: https://github.com/automatio-co/grav-plugin-automatio/blob/main/README.md
+license: MIT
+compatibility:
+  grav: ['2.0']
+
+dependencies:
+  - { name: grav, version: '>=2.0.0' }
+  - { name: api, version: '>=1.0.0' }
+
+form:
+  validation: loose
+  fields:
+    enabled:
+      type: toggle
+      label: PLUGIN_ADMIN.PLUGIN_STATUS
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+    api_key:
+      type: password
+      label: API key
+      help: Make a key with agent runs switched on at automatio.ai/integrations and give it a credit limit. The environment variable AUTOMATIO_API_KEY is used first when it is set.
+    draft_parent:
+      type: text
+      label: Where drafts go
+      default: /
+      placeholder: /blog
+      help: The route of the page under which a draft is saved, for example /blog. Drafts are saved unpublished.
