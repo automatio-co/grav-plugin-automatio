@@ -1,3 +1,9 @@
+# v1.0.2
+## 01/02/2027
+
+1. [](#bugfix)
+    * A remark that the agent puts before a draft is left out of the page
+
 # v1.0.1
 ## 12/30/2026
 

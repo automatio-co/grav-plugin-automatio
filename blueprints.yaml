@@ -1,7 +1,7 @@
 name: Automatio
 slug: automatio
 type: plugin
-version: 1.0.1
+version: 1.0.2
 description: Research a question, write a draft page with sources, check a text or read a page in the admin, with the Automatio agent
 icon: search
 author:
